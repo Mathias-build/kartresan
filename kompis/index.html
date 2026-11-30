@@ -525,6 +525,35 @@ const FIVE={Skåne:{ld:'Götaland',f:'Sveriges sydligaste landskap. Platt och me
  Uppland:{ld:'Svealand',f:'Ligger norr om Mälaren, UPP på kartan, vid Östersjön. Uppsala och norra Stockholm ligger här.'},
  Jämtland:{ld:'Norrland',f:'Fjäll och den stora sjön Storsjön. Här ligger skidorten Åre. Jämtland gränsar mot Norge.'},
  Lappland:{ld:'Norrland',f:'Sveriges största landskap! Höga fjäll, som Kebnekaise. Här bor många samer.'}};
+const ALL25={
+ Skåne:{ld:'Götaland',f:'Sveriges sydligaste landskap. Platt och bra för jordbruk. Malmö ligger här.'},
+ Blekinge:{ld:'Götaland',f:'Ett litet landskap vid Östersjön som kallas "Sveriges trädgård". Staden Karlskrona ligger här.'},
+ Halland:{ld:'Götaland',f:'Ligger vid västkusten söder om Göteborg, med långa sandstränder. Staden Halmstad ligger här.'},
+ Småland:{ld:'Götaland',f:'Ett stort landskap med skog, sjöar och glasbruk. Jönköping och Växjö ligger här, och Astrid Lindgren föddes här.'},
+ Öland:{ld:'Götaland',f:'En lång smal ö i Östersjön med väderkvarnar. Man kommer dit över en bro från Kalmar.'},
+ Gotland:{ld:'Götaland',f:'Sveriges största ö, mitt ute i Östersjön. Staden Visby har en ringmur från medeltiden.'},
+ Västergötland:{ld:'Götaland',f:'Ligger mellan de två största sjöarna Vänern och Vättern. Borås och en del av Göteborg ligger här.'},
+ Östergötland:{ld:'Götaland',f:'Ligger öster om sjön Vättern, vid Östersjön. Städerna Linköping och Norrköping ligger här.'},
+ Bohuslän:{ld:'Götaland',f:'Klippig västkust norr om Göteborg, med massor av öar och fiskelägen.'},
+ Dalsland:{ld:'Götaland',f:'Ett litet landskap väster om Vänern, med många sjöar. Gränsar mot Norge.'},
+ Värmland:{ld:'Svealand',f:'Ligger norr om Vänern och gränsar mot Norge. Skog och älvar. Staden Karlstad ligger här.'},
+ Närke:{ld:'Svealand',f:'Ett litet landskap med slätter, mellan Vänern och Mälaren. Staden Örebro ligger här.'},
+ Västmanland:{ld:'Svealand',f:'Ligger norr om Mälaren, på västra sidan. Staden Västerås ligger här.'},
+ Uppland:{ld:'Svealand',f:'Ligger norr om Mälaren, vid Östersjön. Uppsala och norra Stockholm ligger här.'},
+ Södermanland:{ld:'Svealand',f:'Ligger söder om Mälaren och kallas ofta Sörmland. Södra Stockholm ligger här.'},
+ Dalarna:{ld:'Svealand',f:'Känt för dalahästen, sjön Siljan och midsommarfirande. Staden Falun ligger här.'},
+ Gästrikland:{ld:'Norrland',f:'Norrlands sydligaste och minsta landskap. Staden Gävle ligger här.'},
+ Hälsingland:{ld:'Norrland',f:'Känt för sina stora, målade bondgårdar, hälsingegårdarna. Staden Hudiksvall ligger här.'},
+ Härjedalen:{ld:'Norrland',f:'Fjäll och skog, och ett av de mest glesbefolkade landskapen. Gränsar mot Norge.'},
+ Jämtland:{ld:'Norrland',f:'Fjäll och den stora sjön Storsjön. Skidorten Åre och staden Östersund ligger här.'},
+ Medelpad:{ld:'Norrland',f:'Här ligger Sveriges mittpunkt. Staden Sundsvall ligger vid kusten.'},
+ Ångermanland:{ld:'Norrland',f:'Här finns Höga kusten med de högsta kustbergen i Sverige. Örnsköldsvik ligger här.'},
+ Västerbotten:{ld:'Norrland',f:'Ligger vid kusten i norr. Städerna Umeå och Skellefteå ligger här.'},
+ Norrbotten:{ld:'Norrland',f:'Längst upp vid kusten, vid Bottenviken. Städerna Luleå och Piteå ligger här.'},
+ Lappland:{ld:'Norrland',f:'Sveriges största landskap! Höga fjäll som Kebnekaise. Här bor många samer.'}};
+const LSN=Object.keys(ALL25);
+const VBZ=(()=>{const o={};for(const [k,v] of Object.entries(G.landsdel)){const n=v.d.match(/-?\d+(?:\.\d+)?/g).map(Number);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i+1<n.length;i+=2){x0=Math.min(x0,n[i]);x1=Math.max(x1,n[i]);y0=Math.min(y0,n[i+1]);y1=Math.max(y1,n[i+1])}const p=8;o[k]=[x0-p,y0-p,x1-x0+2*p,y1-y0+2*p].map(x=>Math.round(x))}o.Sverige=[0,0,330,712];return o})();
+const EXTRA=new Set(['l25g','l25s','l25n','l25mix','l25q']);
 const CITY={Stockholm:{ld:'Svealand',f:'Sveriges huvudstad och största stad. Byggd på öar där Mälaren möter Östersjön.'},
  Göteborg:{ld:'Götaland',f:'Sveriges näst största stad. Ligger vid västkusten och har en stor hamn.'},
  Malmö:{ld:'Götaland',f:'Sveriges tredje största stad, i Skåne. Härifrån går Öresundsbron till Danmark.'},
@@ -553,7 +582,8 @@ function seMap(o={}){
   s+=`<path class="lake" d="${G.lakes}"/>`;
   if(o.coast)s+=`<path class="coastline" d="${G.coast}"/>`;
   if(o.ldLabels)for(const [n,[x,y]] of Object.entries(LDL))s+=`<text class="lbl lg" x="${x}" y="${y}">${n}</text>`;
-  if(o.lsLabels)for(const n of o.lsLabels){const c=G.landskap[n].c;const adj={Lappland:[-10,-40],Uppland:[6,-4],Södermanland:[0,6],Skåne:[4,0],Jämtland:[0,0]}[n]||[0,0];s+=`<text class="lbl md" x="${c[0]+adj[0]}" y="${c[1]+adj[1]}">${n}</text>`}
+  if(o.lsLabels&&o.lsScale){const vb=(o.vb||'0 0 330 712').split(' ').map(Number);const fs=Math.max(vb[2]/26,vb[3]/38)*o.lsScale;o.lsStyle=` style="font-size:${fs.toFixed(1)}px;stroke-width:${(fs*.3).toFixed(1)}px"`}
+  if(o.lsLabels)for(const n of o.lsLabels){const c=G.landskap[n].c;const adj={Lappland:[-10,-40],Uppland:[6,-4],Södermanland:[0,6],Skåne:[4,0],Jämtland:[0,0]}[n]||[0,0];s+=`<text class="lbl md" x="${c[0]+(o.lsScale?0:adj[0])}" y="${c[1]+(o.lsScale?0:adj[1])}"${o.lsStyle||''}>${n}</text>`}
   if(o.read){
     s+=`<text class="lbl nbl md" x="58" y="150">NORGE</text><text class="lbl nbl md" x="352" y="250">FINLAND</text><text class="lbl nbl sm" x="8" y="706">DANMARK</text>`;
     s+=`<text class="lbl it sm" transform="translate(222 338) rotate(-58)">Bottniska viken</text><text class="lbl it md" x="240" y="560">Östersjön</text><text class="lbl it sm" transform="translate(14 628) rotate(-90)">Västerhavet</text>`;
@@ -594,6 +624,7 @@ const STATIONS=[
  {id:'begrepp',name:'Begreppen',sub:'De 10 orden du ska kunna förklara',icon:'cards',c:'#8A4FD8',cd:'#6A35B0',acts:['match','spell','begq','tf']},
  {id:'landsdelar',name:'Tre landsdelar',sub:'Norrland, Svealand och Götaland',icon:'fold',c:'#14A3B0',cd:'#0E7C86',acts:['ldtap','ldq']},
  {id:'landskap',name:'Fem landskap',sub:'Skåne, Södermanland, Uppland, Jämtland och Lappland',icon:'mount',c:'#F2702B',cd:'#C4541A',acts:['lstap','lsq']},
+ {id:'alla25',name:'Alla 25 landskap',sub:'Extra: lär dig hela Sveriges landskapskarta',icon:'mount',c:'#D6336C',cd:'#A61E4D',acts:['l25g','l25s','l25n','l25mix','l25q'],extra:true},
  {id:'stader',name:'Sju städer',sub:'Stockholm, Göteborg, Malmö, Jönköping, Gävle, Umeå och Luleå',icon:'pin',c:'#E5484D',cd:'#B83236',acts:['ctap','cfree','cord','cq']},
  {id:'indelning',name:'Landskap, län, kommun',sub:'Vad är skillnaden?',icon:'layers',c:'#2E9E5B',cd:'#207644',acts:['llksort','llkq']},
  {id:'befolkning',name:'Tätt och glest',sub:'Var bor människorna i Sverige?',icon:'people',c:'#D9A100',cd:'#A87C00',acts:['befsort','beftap','befq']},
@@ -611,6 +642,11 @@ const ACTS={
  ldq:{n:'Landsdelsquiz',d:'Frågor och ordning norr till söder',ic:'list',st:'landsdelar'},
  lstap:{n:'Peka ut landskapet',d:'Hitta de fem landskapen på kartan',ic:'tap',st:'landskap'},
  lsq:{n:'Landskapsquiz',d:'Vilken landsdel? Vilket landskap?',ic:'list',st:'landskap'},
+ l25g:{n:'Götalands 10 landskap',d:'Tryck på rätt landskap i Götaland',ic:'tap',st:'alla25'},
+ l25s:{n:'Svealands 6 landskap',d:'Tryck på rätt landskap i Svealand',ic:'tap',st:'alla25'},
+ l25n:{n:'Norrlands 9 landskap',d:'Tryck på rätt landskap i Norrland',ic:'tap',st:'alla25'},
+ l25mix:{n:'Proffsläget: hela Sverige',d:'Hitta landskapen på hela kartan',ic:'target',st:'alla25'},
+ l25q:{n:'Landskapsquiz 25',d:'Vilken landsdel? Vilket landskap?',ic:'list',st:'alla25'},
  ctap:{n:'Var ligger staden?',d:'Tryck på rätt prick',ic:'tap',st:'stader'},
  cfree:{n:'Proffsläget',d:'Inga prickar! Sätt ut staden själv',ic:'target',st:'stader'},
  cord:{n:'Norr till söder',d:'Ställ städerna i rätt ordning',ic:'order',st:'stader'},
@@ -676,6 +712,11 @@ const GEN={
   mcq('ls:Lappland','Vilket är Sveriges största landskap?','Lappland',['Skåne','Uppland','Södermanland'],'Lappland är störst.'),
   mcq('ls:Skåne','Vilken stad ligger i Skåne?','Malmö',['Umeå','Gävle','Luleå'],'Malmö ligger i Skåne.'),
   tfq('ls:Uppland','Uppland ligger i Norrland.',false,'Falskt! Uppland ligger i Svealand, norr om Mälaren.')]),
+ l25g:()=>tap25('Götaland'),l25s:()=>tap25('Svealand'),l25n:()=>tap25('Norrland'),
+ l25mix:()=>sample(LSN,12).map(n=>({t:'tap',map:'ls',id:'l25:'+n,target:n,p:`Tryck på <em>${n}</em>`,ex:`${n} ligger i ${ALL25[n].ld}. ${ALL25[n].f}`})),
+ l25q:()=>sample(LSN,10).map((n,i)=>{const L=ALL25[n];const same=LSN.filter(x=>x!==n&&ALL25[x].ld===L.ld);const other=LSN.filter(x=>x!==n&&ALL25[x].ld!==L.ld);
+  return i%2?mcq('l25:'+n,`I vilken landsdel ligger <em>${n}</em>?`,L.ld,Object.keys(LD).filter(x=>x!==L.ld),`${n} ligger i ${L.ld}.`)
+   :mcq('l25:'+n,`Vilket landskap är det? <em>”${L.f}”</em>`,n,[...sample(same,2),...sample(other,1)],`Det är ${n}, i ${L.ld}.`)}),
  ctap:()=>shuffle(CN).map(n=>({t:'tap',map:'city',id:'c:'+n,target:n,p:`Var ligger <em>${n}</em>?`,ex:CITY[n].f})),
  cfree:()=>shuffle(CN).map(n=>({t:'free',id:'c:'+n,target:n,p:`Sätt ut <em>${n}</em> på kartan`,ex:CITY[n].f})),
  cord:()=>[0,1,2].map(i=>{const c=sample(CN,4).sort((a,b)=>G.cities[a][1]-G.cities[b][1]);return {t:'order',id:'c:ord',p:'Ställ städerna i ordning från <em>norr</em> till <em>söder</em>',items:c,ex:'Från norr: Luleå, Umeå, Gävle, Stockholm, Göteborg/Jönköping, Malmö.'}}),
@@ -751,6 +792,7 @@ const GEN={
  ],9)
 };
 const DIRN={N:'Norr',Ö:'Öster',S:'Söder',V:'Väster'};
+function tap25(ld){return shuffle(LSN.filter(n=>ALL25[n].ld===ld)).map(n=>({t:'tap',map:'ls',vb:VBZ[ld].join(' '),id:'l25:'+n,target:n,p:`Tryck på <em>${n}</em>`,ex:ALL25[n].f}))}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 
 /* ---------- progress helpers ---------- */
@@ -784,7 +826,8 @@ const BADGES=[
  {id:'llk',n:'Indelningsproffs',d:'3 stjärnor på Sortera landskap, län, kommun',ic:'layers',c:'#2E9E5B',cd:'#207644',ok:()=>starsOf('llksort')===3},
  {id:'streak',n:'Tre dagar i rad',d:'Plugga tre dagar i rad',ic:'flame',c:'#F2702B',cd:'#C4541A',ok:()=>S.streak>=3},
  {id:'prov',n:'Provklar',d:'Minst 90 % på provprovet',ic:'trophy',c:'#1FA866',cd:'#157F4C',ok:()=>S.best>=90},
- {id:'all',n:'Hela resan',d:'Minst en stjärna på varje övning',ic:'road',c:'#3B5BDB',cd:'#2B44AA',ok:()=>Object.keys(ACTS).every(a=>starsOf(a)>0)}
+ {id:'all',n:'Hela resan',d:'Minst en stjärna på varje provövning',ic:'road',c:'#3B5BDB',cd:'#2B44AA',ok:()=>Object.keys(ACTS).filter(a=>!EXTRA.has(a)).every(a=>starsOf(a)>0)},
+ {id:'ls25',n:'Landskapsmästare',d:'3 stjärnor i Proffsläget för alla 25 landskap',ic:'mount',c:'#D6336C',cd:'#A61E4D',ok:()=>starsOf('l25mix')===3}
 ];
 function checkBadges(){BADGES.forEach(b=>{if(!S.badges.includes(b.id)&&b.ok()){S.badges.push(b.id);toast(b.n,'Nytt märke!',b.ic)}});save()}
 
@@ -882,6 +925,23 @@ const LEARN={
   explorer($('#lscard'),{sel:'.rg',total:5,key:'ls',onPick:t=>{const n=t.dataset.n;if(!FIVE[n]){infoBox($('#lsinfo'),`<h3>${n}</h3><p class="muted">Det här landskapet ligger i ${t.dataset.ld}. Det är inte med på provet, men bra att veta!</p>`);return null}
    $$('#lscard .rg').forEach(x=>x.classList.toggle('sel',x===t));infoBox($('#lsinfo'),`<h3>${n} <span class="pill" style="--c:${LD[FIVE[n].ld].c}">${FIVE[n].ld}</span></h3><p>${FIVE[n].f}</p>`);return n}});
  },
+ alla25(b){
+  let zoom='Götaland',sel=null;
+  const MN={Götaland:'<b>Runt Vänern:</b> Dalsland i väster och Västergötland i söder. Värmland ligger norr om Vänern, men hör till Svealand! <b>Västkusten:</b> Bohuslän norr om Göteborg, Halland söder om. <b>Öarna:</b> Öland nära land, Gotland långt ute.',
+   Svealand:'<b>Runt Mälaren:</b> UPPland ovanför, SÖDERmanland under, VÄSTmanland i väster. Närke ligger väster om dem, och Värmland och Dalarna längst bort mot Norge.',
+   Norrland:'<b>Kusten från söder till norr:</b> <b>G</b>lada <b>H</b>ästar <b>M</b>umsar <b>Å</b>ngande <b>V</b>etebullar <b>N</b>u = Gästrikland, Hälsingland, Medelpad, Ångermanland, Västerbotten, Norrbotten. <b>Inlandet från söder:</b> Härjedalen, Jämtland, Lappland.'};
+  b.innerHTML=`<section class="card" id="l25card"><span class="eyebrow">Utforska kartan</span><h3>Sveriges 25 landskap</h3><p class="muted">Zooma in på en landsdel och tryck på landskapen. Namnen syns när du har zoomat in.</p>
+   <div class="seg" id="zseg">${['Götaland','Svealand','Norrland','Sverige'].map(z=>`<button data-z="${z}">${z==='Sverige'?'Hela Sverige':z}</button>`).join('')}</div>
+   <div class="mapbox tapmap" id="l25map"></div><div class="info" id="l25info"><p class="muted">Tryck på ett landskap på kartan eller på ett namn längre ner.</p></div><div class="found"></div></section>
+   ${Object.keys(LD).map(ld=>{const ns=LSN.filter(n=>ALL25[n].ld===ld);return `<section class="card"><span class="eyebrow">${ld} · ${ns.length} landskap</span><div class="seg">${ns.map(n=>`<button class="c25" data-n="${n}">${n}</button>`).join('')}</div><div class="tip">${ic('bulb')}<span>${MN[ld]}</span></div></section>`}).join('')}`;
+  const draw=()=>{$('#l25map').innerHTML=seMap({vb:VBZ[zoom].join(' '),cls:(n,ld)=>LD[ld].k+(sel===n?' sel':'')+(zoom!=='Sverige'&&ld!==zoom?' pale':''),ldBorders:true,lsLabels:zoom==='Sverige'?null:LSN.filter(n=>ALL25[n].ld===zoom),lsScale:.9});
+   $$('#zseg button').forEach(x=>x.classList.toggle('on',x.dataset.z===zoom))};
+  draw();
+  $('#zseg').onclick=e=>{const z=e.target.closest('button')?.dataset.z;if(!z)return;SFX.tap();zoom=z;draw()};
+  explorer(b,{sel:'.rg, .c25',total:25,key:'ls25',onPick:t=>{const n=t.dataset.n;const L=ALL25[n];if(!L)return null;const chip=t.classList.contains('c25');sel=n;if(chip&&zoom!=='Sverige'&&zoom!==L.ld)zoom=L.ld;draw();
+   $$('.c25',b).forEach(x=>x.classList.toggle('on',x.dataset.n===n));infoBox($('#l25info'),`<h3>${n} <span class="pill" style="--c:${LD[L.ld].c}">${L.ld}</span></h3><p>${L.f}</p>`);
+   if(chip)$('#l25card').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});return n}});
+ },
  stader(b){
   b.innerHTML=`<section class="card" id="ctcard"><span class="eyebrow">Utforska kartan</span><h3>Sju städer att kunna</h3><p class="muted">Tryck på en stad.</p><div class="mapbox tapmap">${seMap({cls:(n,ld)=>LD[ld].k+' pale',ldBorders:true,cities:true,cityLabels:true})}</div><div class="info" id="ctinfo"><p class="muted">Tryck på en prick.</p></div><div class="found"></div></section>
    <div class="tip">${ic('bulb')}<span><b>Minnesknep längs ostkusten, söder till norr:</b> <b>S</b>tora <b>G</b>lada <b>U</b>gglor <b>L</b>andar = <b>S</b>tockholm, <b>G</b>ävle, <b>U</b>meå, <b>L</b>uleå.</span></div>
@@ -939,7 +999,7 @@ const LEARN={
 let R=null;
 function startAct(a){R={act:a,qs:GEN[a](),i:0,first:0,firstOk:0,combo:0,maxCombo:0,xp:0,re:new Set(),log:[],exam:false,t0:Date.now()};go('run')}
 function startQuick(){
-  const pool=[];Object.keys(GEN).forEach(a=>{if(a==='match')return;GEN[a]().forEach(q=>pool.push(q))});
+  const pool=[];Object.keys(GEN).forEach(a=>{if(a==='match'||EXTRA.has(a))return;GEN[a]().forEach(q=>pool.push(q))});
   const w=q=>{const s=S.item[q.id]||{c:0,w:0};return 1+3*s.w-Math.min(s.c,3)*.25};
   const seen=new Set(),qs=[];const sorted=pool.map(q=>[q,w(q)*Math.random()]).sort((a,b)=>b[1]-a[1]);
   for(const [q] of sorted){const k=q.id+q.t+(q.p||q.item||'');if(seen.has(k))continue;seen.add(k);qs.push(q);if(qs.length===10)break}
@@ -980,7 +1040,7 @@ function visHTML(v){
 }
 function tapMap(q){
   if(q.map==='ld')return seMap({ldBorders:true});
-  if(q.map==='ls')return seMap({ldBorders:true});
+  if(q.map==='ls')return seMap({ldBorders:true,vb:q.vb});
   if(q.map==='city')return seMap({cls:(n,ld)=>LD[ld].k+' pale',ldBorders:true,cities:true});
   if(q.map==='dens')return seMap({layer:'lan',fill:n=>`var(--d${dcls(DENS[n])})`});
 }
